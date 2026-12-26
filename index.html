@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 Triple Savings Challenge v2</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --border: #e5e7eb;
+      --done-bg: #dcfce7;
+      --done-border: #86efac;
+      --done-text: #166534;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #166534, #15803d);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(21,128,61,0.18);
+    }
+    .header h1 { margin: 0 0 4px; font-size: 20px; }
+    .header p { margin: 0; font-size: 13px; opacity: 0.9; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .progress-wrap {
+      margin-top: 12px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #fde047;
+      transition: width 0.3s ease;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .input-row { display: flex; gap: 8px; }
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 16px;
+      outline: none;
+    }
+    input[type="number"]:focus { border-color: var(--primary); }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-secondary {
+      flex: 1;
+      background: #f3f4f6;
+      color: var(--text);
+      font-size: 13px;
+      padding: 9px 10px;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 13px;
+      padding: 9px 12px;
+    }
+    .result-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef9c3;
+      color: #854d0e;
+      display: none;
+    }
+    .warn-box {
+      font-size: 12px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      font-size: 13px;
+      background: #f3f4f6;
+      color: var(--muted);
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .box:active { transform: scale(0.95); }
+    .box .num { font-size: 10px; color: var(--muted); }
+    .box .amt { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .box.done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+      color: var(--done-text);
+      text-decoration: line-through;
+    }
+    .box.done .num { color: var(--done-text); opacity: 0.75; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>2027 Triple Savings Challenge</h1>
+      <p>365 Boxes (₹3 to ₹1,095) • Target: ₹2,00,385</p>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Total Saved</div>
+          <div class="stat-value" id="totalSaved">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value" id="remaining">₹2,00,385</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Boxes Crossed</div>
+          <div class="stat-value" id="crossedCount">0 / 365</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Progress</div>
+          <div class="stat-value" id="progressPct">0.0%</div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="warn-box" id="localNotice" style="display:none;">
+      <b>Note:</b> Aap ise phone mein local file (<code>content://</code> ya <code>file://</code>) ki tarah khol rahe hain, isliye browser close hone par data reset ho sakta hai. Niche diye gaye <b>Backup / Restore</b> buttons se apna data safe rakhein, ya is file ko <b>Vercel / GitHub Pages</b> par host kar dein.
+    </div>
+
+    <div class="card">
+      <h2>⚡ Quick Deposit (Auto-Cut Largest)</h2>
+      <div class="input-row">
+        <input type="number" id="depositInput" placeholder="Enter amount (e.g. 3000)" min="3" inputmode="numeric" />
+        <button class="btn-primary" onclick="autoCut()">Auto-Cut</button>
+      </div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="undoLast()">↩ Undo Last</button>
+        <button class="btn-danger" onclick="resetAll()">Reset All</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="exportBackup()">📋 Copy Backup</button>
+        <button class="btn-secondary" onclick="importBackup()">📥 Restore Backup</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-filter="all" onclick="setFilter('all', this)">All (365)</button>
+        <button class="tab" data-filter="pending" onclick="setFilter('pending', this)">Pending</button>
+        <button class="tab" data-filter="done" onclick="setFilter('done', this)">Done</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="hint">Kisi bhi box par tap karke manually tick/untick karein.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'triple_savings_2027_v2';
+    const TARGET = 200385;
+    let state = {};
+    let lastCut = [];
+    let currentFilter = 'all';
+
+    if (location.protocol === 'file:' || location.protocol === 'content:') {
+      document.getElementById('localNotice').style.display = 'block';
+    }
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('SavingsChallenge2027DB', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('store');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveState() {
+      const json = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      try {
+        const db = await openDB();
+        if (db) {
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(json, STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    async function loadState() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (!raw) {
+        try {
+          const db = await openDB();
+          if (db) {
+            raw = await new Promise((resolve) => {
+              const tx = db.transaction('store', 'readonly');
+              const req = tx.objectStore('store').get(STORAGE_KEY);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            });
+          }
+        } catch (e) {}
+      }
+      if (raw) {
+        try { state = JSON.parse(raw) || {}; } catch (e) { state = {}; }
+      }
+      updateSummary();
+      renderGrid();
+    }
+
+    function formatINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN');
+    }
+
+    function showMsg(text) {
+      const el = document.getElementById('resultMsg');
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+
+    function updateSummary() {
+      let saved = 0, count = 0;
+      for (let i = 1; i <= 365; i++) {
+        if (state[i]) { saved += i * 3; count++; }
+      }
+      const rem = TARGET - saved;
+      const pct = (saved / TARGET) * 100;
+      document.getElementById('totalSaved').textContent = formatINR(saved);
+      document.getElementById('remaining').textContent = formatINR(rem);
+      document.getElementById('crossedCount').textContent = `${count} / 365`;
+      document.getElementById('progressPct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('progressBar').style.width = `${Math.min(pct, 100)}%`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 365; i++) {
+        const isDone = !!state[i];
+        if (currentFilter === 'pending' && isDone) continue;
+        if (currentFilter === 'done' && !isDone) continue;
+        const div = document.createElement('div');
+        div.className = 'box' + (isDone ? ' done' : '');
+        div.innerHTML = `<div class="num">#${i}</div><div class="amt">₹${i * 3}</div>`;
+        div.onclick = () => {
+          if (state[i]) delete state[i];
+          else state[i] = new Date().toISOString().slice(0, 10);
+          saveState();
+          updateSummary();
+          renderGrid();
+        };
+        grid.appendChild(div);
+      }
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function autoCut() {
+      const input = document.getElementById('depositInput');
+      let amt = parseInt(input.value, 10);
+      if (!amt || amt < 3) {
+        showMsg('Kripya kam se kam ₹3 ya usse bada amount daalein.');
+        return;
+      }
+      let remaining = amt;
+      const cutBoxes = [];
+      const today = new Date().toISOString().slice(0, 10);
+
+      for (let i = 365; i >= 1; i--) {
+        const val = i * 3;
+        if (!state[i] && val <= remaining) {
+          state[i] = today;
+          remaining -= val;
+          cutBoxes.push({ num: i, val });
+        }
+        if (remaining < 3) break;
+      }
+
+      if (cutBoxes.length === 0) {
+        showMsg('Is amount ke liye koi naya unchecked box match nahi hua.');
+        return;
+      }
+
+      lastCut = cutBoxes.map(b => b.num);
+      saveState();
+      updateSummary();
+      renderGrid();
+      input.value = '';
+
+      const absorbed = amt - remaining;
+      const listStr = cutBoxes.map(b => `#${b.num} (₹${b.val})`).join(', ');
+      showMsg(`Auto-Cut Done! ${cutBoxes.length} box(es) cut: ${listStr}. Total: ${formatINR(absorbed)} | Leftover: ${formatINR(remaining)}`);
+    }
+
+    function undoLast() {
+      if (lastCut.length === 0) {
+        showMsg('Undo karne ke liye koi recent Auto-Cut nahi hai.');
+        return;
+      }
+      lastCut.forEach(num => delete state[num]);
+      const undone = lastCut.length;
+      lastCut = [];
+      saveState();
+      updateSummary();
+      renderGrid();
+      showMsg(`Last Auto-Cut (${undone} box) undo kar diya gaya.`);
+    }
+
+    function resetAll() {
+      if (confirm('Kya aap sach mein sabhi 365 boxes reset karna chahte hain?')) {
+        state = {};
+        lastCut = [];
+        saveState();
+        updateSummary();
+        renderGrid();
+        showMsg('All boxes reset ho gaye.');
+      }
+    }
+
+    function exportBackup() {
+      const doneNums = Object.keys(state).map(Number).sort((a, b) => a - b);
+      if (doneNums.length === 0) {
+        showMsg('Abhi koi box crossed nahi hai.');
+        return;
+      }
+      const code = doneNums.join(',');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showMsg(`Backup code copy ho gaya! (${doneNums.length} boxes). Ise WhatsApp/Notes mein save rakh sakte hain.`);
+        }).catch(() => prompt('Is backup code ko copy karein:', code));
+      } else {
+        prompt('Is backup code ko copy karein:', code);
+      }
+    }
+
+    function importBackup() {
+      const code = prompt('Apna saved backup code yahan paste karein (e.g. 271,364,365):');
+      if (!code) return;
+      const nums = code.split(',').map(s => parseInt(s.trim(), 10)).filter(n => n >= 1 && n <= 365);
+      if (nums.length === 0) {
+        showMsg('Valid backup code nahi mila.');
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      nums.forEach(n => { state[n] = state[n] || today; });
+      saveState();
+      updateSummary();
+      renderGrid();
+      showMsg(`${nums.length} boxes restore ho gaye!`);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
